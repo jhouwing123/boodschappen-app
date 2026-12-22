@@ -284,12 +284,11 @@
 
   <!-- BULK MODAL -->
   <div id="bulk-modal" class="fixed inset-0 z-40 hidden bg-slate-900/60 flex items-end sm:items-center justify-center pb-20 px-2 sm:p-4">
-
     <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">Snel lijstje plakken (WhatsApp / Keep)</h3>
-          <p class="text-xs text-slate-500">Bijv: <code>AH; appels 1 kg, peren3kg. Hoogvliet; waterflessen barleduc</code></p>
+          <p class="text-xs text-slate-500">Bijv: <code>AH: appels 1 kg, peren 3 kg. Overig: action: handschoenen</code></p>
         </div>
         <button onclick="document.getElementById('bulk-modal').classList.add('hidden')" class="p-2 rounded-xl bg-slate-100">✕</button>
       </div>
@@ -366,57 +365,10 @@
       { id: 'ah', name: 'Albert Heijn Berkel en Rodenrijs', shortName: 'Albert Heijn', accentBg: 'bg-cyan-600', accentSoft: 'bg-cyan-50 text-cyan-800 border-cyan-200', badgeColor: 'bg-cyan-600 text-white', aliases: ['ah', 'albert heijn', 'appie'], aisles: ['1. Groente & Fruit','2. Bakkerij & Gebak','3. Borrel, Kaas & Vleeswaren','4. Vers Vlees & Kip','5. Zuivel & Eieren','6. Pasta & Rijst','7. Ontbijt & Koffie','8. Frisdrank & Water','9. Chips & Zoetwaren','10. Diepvries','11. Huishouden'] },
       { id: 'bakker', name: 'Bakker van Maanen Berkel en Rodenrijs', shortName: 'Bakker v. Maanen', accentBg: 'bg-amber-700', accentSoft: 'bg-amber-50 text-amber-900 border-amber-200', badgeColor: 'bg-amber-700 text-white', aliases: ['bakker', 'maanen', 'van maanen'], aisles: ['1. Heel & Gesneden Brood','2. Kleinbrood & Bolletjes','3. Croissants','4. Gebak & Koek','5. Hartig'] },
       { id: 'slager', name: 'Slagerij Vleescentrum Leiden (Rotterdam)', shortName: 'Vleescentrum', accentBg: 'bg-rose-800', accentSoft: 'bg-rose-50 text-rose-900 border-rose-200', badgeColor: 'bg-rose-800 text-white', aliases: ['slager', 'vleescentrum', 'leiden', 'rotterdam'], aisles: ['1. Kip & Gevogelte','2. Rundvlees & Gehakt','3. Lamsvlees','4. BBQ & Gemarineerd','5. Diepvries','6. Kruiden & Sauzen'] },
-      { id: 'overig', name: 'Overig', shortName: 'Overig', accentBg: 'bg-slate-700', accentSoft: 'bg-slate-100 text-slate-800 border-slate-300', badgeColor: 'bg-slate-700 text-white', aliases: ['overig', 'overige', 'overige winkels', 'kruidvat', 'action', 'dierenwinkel', 'pets place', 'welkoop', 'hornbach', 'gamma', 'etos', 'praxis']
-, aisles: ['1. Drogisterij','2. Huishouden','3. Kleding','4. Tuin & Klussen','5. Overig'] }
+      { id: 'overig', name: 'Overig', shortName: 'Overig', accentBg: 'bg-slate-700', accentSoft: 'bg-slate-100 text-slate-800 border-slate-300', badgeColor: 'bg-slate-700 text-white', aliases: ['overig', 'overige', 'overige winkels', 'kruidvat', 'action', 'dierenwinkel', 'pets place', 'welkoop', 'hornbach', 'gamma', 'etos', 'praxis'], aisles: ['1. Drogisterij','2. Huishouden','3. Kleding','4. Tuin & Klussen','5. Overig'] }
     ];
 
     const DUTCH_PRICE_DB = [
-      // Drinken, Koffie & Thee
-      { match: ['cola', 'coca-cola', 'pepsi', 'fanta', 'sprite', '7up'], nowPrice: 2.59, nowPromo: 'none', wedPrice: 2.59, wedPromo: '1+1' },
-      { match: ['barleduc', 'bar-le-duc', 'waterflessen', 'water'], nowPrice: 3.29, nowPromo: 'none', wedPrice: 3.29, wedPromo: '2e50' },
-      { match: ['ice tea', 'lipton'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 1.39, wedPromo: 'folder' },
-      { match: ['appelsap', 'sinaasappelsap'], nowPrice: 1.99, nowPromo: 'none', wedPrice: 1.29, wedPromo: 'folder' },
-      { match: ['koffie', 'senseo', 'nespresso'], nowPrice: 5.49, nowPromo: 'none', wedPrice: 3.49, wedPromo: 'folder' },
-      { match: ['thee', 'pickwick'], nowPrice: 2.19, nowPromo: 'none', wedPrice: 1.29, wedPromo: 'folder' },
-
-      // Diepvries & Snacks
-      { match: ['ben en jerry', 'ben & jerry', 'cookiedough', 'cookie dough', 'ijs'], nowPrice: 6.49, nowPromo: 'none', wedPrice: 6.49, wedPromo: '1+1' },
-      { match: ['pizza'], nowPrice: 3.99, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'folder' },
-      { match: ['friet', 'patat'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 1.79, wedPromo: 'folder' },
-      { match: ['chips', 'lays', 'doritos', 'pringles'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 1.29, wedPromo: 'folder' },
-      { match: ['chocolade', 'milka', 'tony'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'folder' },
-
-      // Vlees & Vis
-      { match: ['kipfilet'], nowPrice: 7.49, nowPromo: 'folder', wedPrice: 8.95, wedPromo: 'none' },
-      { match: ['kippendij'], nowPrice: 5.99, nowPromo: 'none', wedPrice: 3.99, wedPromo: 'folder' },
-      { match: ['gehakt', 'rundergehakt'], nowPrice: 5.49, nowPromo: 'none', wedPrice: 3.79, wedPromo: 'folder' },
-      { match: ['spek', 'spekreep'], nowPrice: 3.29, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'folder' },
-      { match: ['ham', 'salami', 'cervelaat'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 1.69, wedPromo: 'folder' },
-      { match: ['rookworst'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 1.99, wedPromo: 'folder' },
-      { match: ['zalm'], nowPrice: 6.99, nowPromo: 'none', wedPrice: 4.99, wedPromo: 'folder' },
-
-      // Brood & Bakkerij
-      { match: ['oven stokbrood', 'stokbrood'], nowPrice: 1.29, nowPromo: 'none', wedPrice: 0.79, wedPromo: 'folder' },
-      { match: ['afbakbrood', 'pistolet', 'kaiser'], nowPrice: 1.49, nowPromo: 'none', wedPrice: 0.99, wedPromo: 'folder' },
-      { match: ['volkoren brood', 'bruin brood', 'wit brood', 'meergranen', 'brood'], nowPrice: 1.89, nowPromo: 'none', wedPrice: 1.29, wedPromo: 'folder' },
-      { match: ['croissant'], nowPrice: 2.19, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'folder' },
-      { match: ['bollen', 'bol', 'kadet', 'puntje'], nowPrice: 1.99, nowPromo: 'none', wedPrice: 1.29, wedPromo: 'folder' },
-      { match: ['krentenbol'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'folder' },
-      { match: ['beschuit'], nowPrice: 1.19, nowPromo: 'none', wedPrice: 0.89, wedPromo: 'folder' },
-      { match: ['ontbijtkoek'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'folder' },
-
-      // Groente & Fruit
-      { match: ['uien', 'ui'], nowPrice: 1.39, nowPromo: 'none', wedPrice: 0.89, wedPromo: 'folder' },
-      { match: ['aardappel', 'kriel'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'folder' },
-      { match: ['banaan', 'bananen'], nowPrice: 1.79, nowPromo: 'none', wedPrice: 1.29, wedPromo: 'folder' },
-      { match: ['appel', 'appels'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 1.69, wedPromo: 'folder' },
-      { match: ['peer', 'peren'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 1.59, wedPromo: 'folder' },
-      { match: ['aardbei', 'aardbeien'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 1.99, wedPromo: 'folder' },
-      { match: ['blauwe bes'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 1.79, wedPromo: 'folder' },
-      { match: ['druif', 'druiven'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 1.99, wedPromo: 'folder' },
-      { match: ['tomaat', 'tomaten'], nowPrice: 1.99, nowPromo: 'none', wedPrice: 1.29, wedPromo: 'folder' },
-      { match: ['komkommer'], nowPrice: 1.09, nowPromo: 'none', wedPrice: 0.69, wedPromo: 'folder' },
-      { match: ['paprika'], nowPrice: 2.49,      const DUTCH_PRICE_DB = [
       // Drinken, Koffie & Thee
       { match: ['cola', 'coca-cola', 'pepsi', 'fanta', 'sprite', '7up'], nowPrice: 2.59, nowPromo: 'none', wedPrice: 2.59, wedPromo: 'none' },
       { match: ['barleduc', 'bar-le-duc', 'waterflessen', 'water'], nowPrice: 3.29, nowPromo: 'none', wedPrice: 3.29, wedPromo: 'none' },
@@ -524,20 +476,18 @@
       { match: ['kattenvoer', 'kattenbrok'], nowPrice: 5.99, nowPromo: 'none', wedPrice: 5.99, wedPromo: 'none' }
     ];
 
-
-
     const KEYWORD_RULES = [
       { words: ['appel', 'banaan', 'peer', 'tomaat', 'komkommer', 'paprika', 'sla', 'uien', 'aardappel', 'fruit', 'groente'], category: 'produce' },
-      { words: ['brood', 'tijgerbrood', 'bolletjes', 'croissant', 'gebak'], category: 'bakery' },
+      { words: ['brood', 'tijgerbrood', 'bolletjes', 'croissant', 'gebak', 'stokbrood'], category: 'bakery' },
       { words: ['kaas', 'ham', 'salami', 'hummus'], category: 'deli' },
       { words: ['kipfilet', 'kip', 'gehakt', 'biefstuk', 'lamskotelet', 'shoarma', 'vlees'], category: 'meat' },
       { words: ['melk', 'yoghurt', 'kwark', 'boter', 'eieren'], category: 'dairy' },
-      { words: ['pasta', 'rijst', 'saus', 'olie', 'soep'], category: 'pantry' },
+      { words: ['pasta', 'rijst', 'saus', 'olie', 'soep', 'wraps', 'wrap', 'tortilla'], category: 'pantry' },
       { words: ['koffie', 'thee', 'hagelslag', 'pindakaas', 'jam'], category: 'breakfast' },
       { words: ['cola', 'fanta', 'sprite', 'water', 'barleduc', 'sap'], category: 'drinks' },
       { words: ['chips', 'nootjes', 'chocolade', 'koek', 'snoep'], category: 'snacks' },
       { words: ['friet', 'pizza', 'ijs', 'ben en jerry', 'diepvries'], category: 'frozen' },
-      { words: ['wc papier', 'wasmiddel', 'vaatwastabletten', 'shampoo', 'tandpasta'], category: 'household' }
+      { words: ['wc papier', 'toiletpapier', 'wasmiddel', 'vaatwastabletten', 'shampoo', 'tandpasta', 'bleek', 'ajax', 'vuilniszak', 'allesreiniger', 'afwasmiddel', 'handschoen'], category: 'household' }
     ];
 
     let items = [];
@@ -765,13 +715,13 @@
       });
       await persistRoomState();
       renderAll();
-      showToast(`${n} producten bijgewerkt met folderprijzen`);
+      showToast(`${n} producten bijgewerkt met basisprijzen`);
     };
 
     window.openBulkModal = function () { document.getElementById('bulk-modal').classList.remove('hidden'); };
 
     function parseBulk(raw, defStore) {
-      const pattern = /(?:^|[.!?]\s+|\n+)((?:albert\s*heijn|ah|hoogvliet|lidl|dirk|bakker|maanen|slager|vleescentrum|overig))\s*[:;\-]\s*/gi;
+      const pattern = /(?:^|[.!?]\s+|\n+)((?:albert\s*heijn|ah|hoogvliet|lidl|dirk|bakker|maanen|slager|vleescentrum|overige\s*winkels|overige|overig|kruidvat|action|dierenwinkel|pets\s*place|welkoop|hornbach|gamma|etos|praxis))\s*[:;\-]\s*/gi;
       const lines = raw.replace(pattern, (m, st) => `\n__ST__:${st}\n`).split(/\n+/).map(l => l.trim()).filter(Boolean);
       let cur = defStore;
       const out = [];
@@ -886,7 +836,7 @@
       document.getElementById('strategy-advice-text').textContent =
         cNow && cWed ? `Slim splitsen is het voordeligst: haal ${cNow} product(en) nu en wacht met ${cWed} tot woensdag.` :
         cWed ? `Wacht tot woensdag voor ${cWed} product(en) uit de nieuwe folder.` :
-        cNow ? `Haal alles vandaag al — ${cNow} product(en) zijn nu in de actie.` : 'Voeg producten of prijzen toe voor het weekadvies.';
+        cNow ? `Haal alles vandaag al — ${cNow} product(en) zijn nu in de actie.` : 'Geen acties geselecteerd — prijzen zijn basisprijzen.';
 
       // Duplicates
       const dups = findDuplicates();
