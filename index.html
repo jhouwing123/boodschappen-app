@@ -366,7 +366,8 @@
       { id: 'ah', name: 'Albert Heijn Berkel en Rodenrijs', shortName: 'Albert Heijn', accentBg: 'bg-cyan-600', accentSoft: 'bg-cyan-50 text-cyan-800 border-cyan-200', badgeColor: 'bg-cyan-600 text-white', aliases: ['ah', 'albert heijn', 'appie'], aisles: ['1. Groente & Fruit','2. Bakkerij & Gebak','3. Borrel, Kaas & Vleeswaren','4. Vers Vlees & Kip','5. Zuivel & Eieren','6. Pasta & Rijst','7. Ontbijt & Koffie','8. Frisdrank & Water','9. Chips & Zoetwaren','10. Diepvries','11. Huishouden'] },
       { id: 'bakker', name: 'Bakker van Maanen Berkel en Rodenrijs', shortName: 'Bakker v. Maanen', accentBg: 'bg-amber-700', accentSoft: 'bg-amber-50 text-amber-900 border-amber-200', badgeColor: 'bg-amber-700 text-white', aliases: ['bakker', 'maanen', 'van maanen'], aisles: ['1. Heel & Gesneden Brood','2. Kleinbrood & Bolletjes','3. Croissants','4. Gebak & Koek','5. Hartig'] },
       { id: 'slager', name: 'Slagerij Vleescentrum Leiden (Rotterdam)', shortName: 'Vleescentrum', accentBg: 'bg-rose-800', accentSoft: 'bg-rose-50 text-rose-900 border-rose-200', badgeColor: 'bg-rose-800 text-white', aliases: ['slager', 'vleescentrum', 'leiden', 'rotterdam'], aisles: ['1. Kip & Gevogelte','2. Rundvlees & Gehakt','3. Lamsvlees','4. BBQ & Gemarineerd','5. Diepvries','6. Kruiden & Sauzen'] },
-      { id: 'overig', name: 'Overig', shortName: 'Overig', accentBg: 'bg-slate-700', accentSoft: 'bg-slate-100 text-slate-800 border-slate-300', badgeColor: 'bg-slate-700 text-white', aliases: ['overig', 'kruidvat', 'action'], aisles: ['1. Drogisterij','2. Huishouden','3. Kleding','4. Tuin & Klussen','5. Overig'] }
+      { id: 'overig', name: 'Overig', shortName: 'Overig', accentBg: 'bg-slate-700', accentSoft: 'bg-slate-100 text-slate-800 border-slate-300', badgeColor: 'bg-slate-700 text-white', aliases: ['overig', 'overige', 'overige winkels', 'kruidvat', 'action', 'dierenwinkel', 'pets place', 'welkoop', 'hornbach', 'gamma', 'etos', 'praxis']
+, aisles: ['1. Drogisterij','2. Huishouden','3. Kleding','4. Tuin & Klussen','5. Overig'] }
     ];
 
     const DUTCH_PRICE_DB = [
@@ -451,30 +452,114 @@
       { match: ['wraps', 'wrap', 'tortilla'], nowPrice: 1.89, nowPromo: 'none', wedPrice: 1.19, wedPromo: 'folder' },
       { match: ['spaghetti', 'penne', 'macaroni', 'tagliatelle', 'fusilli', 'pasta'], nowPrice: 1.49, nowPromo: 'none', wedPrice: 0.99, wedPromo: 'folder' },
       { match: ['rijst', 'basmati', 'jasmijn', 'pandan'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'folder' },
-      { match: ['pastasaus', 'tomatensaus'], nowPrice: 2.19, nowPromo: 'none', wedPrice: 1.29, wedPromo: 'folder' },
-      { match: ['pesto'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 1.39, wedPromo: 'folder' },
-      { match: ['olijfolie'], nowPrice: 7.99, nowPromo: 'none', wedPrice: 5.49, wedPromo: 'folder' },
-      { match: ['zonnebloemolie'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 2.19, wedPromo: 'folder' },
-      { match: ['soep', 'unox'], nowPrice: 2.79, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'folder' },
-      { match: ['kokosmelk'], nowPrice: 1.69, nowPromo: 'none', wedPrice: 1.09, wedPromo: 'folder' },
-      { match: ['mayo', 'mayonaise'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'folder' },
-      { match: ['ketchup', 'curry'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 1.39, wedPromo: 'folder' },
+      { match: ['pastasaus', 'tomatensaus'], nowPrice: 2.19, nowPromo: 'none', wedPrice:     const DUTCH_PRICE_DB = [
+      // Drinken, Koffie & Thee
+      { match: ['cola', 'coca-cola', 'pepsi', 'fanta', 'sprite', '7up'], nowPrice: 2.59, nowPromo: 'none', wedPrice: 2.59, wedPromo: 'none' },
+      { match: ['barleduc', 'bar-le-duc', 'waterflessen', 'water'], nowPrice: 3.29, nowPromo: 'none', wedPrice: 3.29, wedPromo: 'none' },
+      { match: ['ice tea', 'lipton'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'none' },
+      { match: ['appelsap', 'sinaasappelsap'], nowPrice: 1.99, nowPromo: 'none', wedPrice: 1.99, wedPromo: 'none' },
+      { match: ['koffie', 'senseo', 'nespresso'], nowPrice: 5.49, nowPromo: 'none', wedPrice: 5.49, wedPromo: 'none' },
+      { match: ['thee', 'pickwick'], nowPrice: 2.19, nowPromo: 'none', wedPrice: 2.19, wedPromo: 'none' },
 
-      // Huishouden & Verzorging
-      { match: ['dikke bleek', 'bleek'], nowPrice: 1.19, nowPromo: 'none', wedPrice: 0.79, wedPromo: 'folder' },
-      { match: ['ajax', 'allesreiniger'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'folder' },
-      { match: ['vuilniszak', 'vuilniszakken', 'pedaalemmerzak'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'folder' },
-      { match: ['afwasmiddel', 'dreft'], nowPrice: 2.79, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'folder' },
-      { match: ['vaatwastablet', 'finish'], nowPrice: 9.99, nowPromo: 'none', wedPrice: 9.99, wedPromo: '1+1' },
-      { match: ['wasmiddel', 'ariel', 'robijn', 'persil'], nowPrice: 9.49, nowPromo: 'none', wedPrice: 9.49, wedPromo: '1+1' },
-      { match: ['wasverzachter'], nowPrice: 3.99, nowPromo: 'none', wedPrice: 3.99, wedPromo: '1+1' },
-      { match: ['wc-papier', 'toiletpapier'], nowPrice: 4.99, nowPromo: 'none', wedPrice: 2.99, wedPromo: 'folder' },
-      { match: ['keukenrol'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 1.79, wedPromo: 'folder' },
-      { match: ['handschoen', 'handschoenen'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 1.99, wedPromo: 'folder' },
-      { match: ['shampoo', 'douchegel'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 3.49, wedPromo: '1+1' },
-      { match: ['tandpasta'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 2.99, wedPromo: '1+1' },
-      { match: ['deodorant', 'deo'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 3.49, wedPromo: '1+1' }
+      // Diepvries & Snacks
+      { match: ['ben en jerry', 'ben & jerry', 'cookiedough', 'cookie dough', 'ijs'], nowPrice: 6.49, nowPromo: 'none', wedPrice: 6.49, wedPromo: 'none' },
+      { match: ['pizza'], nowPrice: 3.99, nowPromo: 'none', wedPrice: 3.99, wedPromo: 'none' },
+      { match: ['friet', 'patat'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 2.99, wedPromo: 'none' },
+      { match: ['chips', 'lays', 'doritos', 'pringles'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'none' },
+      { match: ['chocolade', 'milka', 'tony'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 3.49, wedPromo: 'none' },
+
+      // Vlees & Vis
+      { match: ['kipfilet'], nowPrice: 8.95, nowPromo: 'none', wedPrice: 8.95, wedPromo: 'none' },
+      { match: ['kippendij'], nowPrice: 5.99, nowPromo: 'none', wedPrice: 5.99, wedPromo: 'none' },
+      { match: ['gehakt', 'rundergehakt'], nowPrice: 8.95, nowPromo: 'none', wedPrice: 8.95, wedPromo: 'none' },
+      { match: ['spek', 'spekreep'], nowPrice: 3.29, nowPromo: 'none', wedPrice: 3.29, wedPromo: 'none' },
+      { match: ['ham', 'salami', 'cervelaat'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
+      { match: ['rookworst'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 3.49, wedPromo: 'none' },
+      { match: ['zalm'], nowPrice: 6.99, nowPromo: 'none', wedPrice: 6.99, wedPromo: 'none' },
+
+      // Brood & Bakkerij
+      { match: ['oven stokbrood', 'stokbrood'], nowPrice: 1.29, nowPromo: 'none', wedPrice: 1.29, wedPromo: 'none' },
+      { match: ['afbakbrood', 'pistolet', 'kaiser'], nowPrice: 1.49, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'none' },
+      { match: ['volkoren brood', 'bruin brood', 'wit brood', 'meergranen', 'brood'], nowPrice: 1.89, nowPromo: 'none', wedPrice: 1.89, wedPromo: 'none' },
+      { match: ['croissant'], nowPrice: 2.19, nowPromo: 'none', wedPrice: 2.19, wedPromo: 'none' },
+      { match: ['bollen', 'kadet', 'puntje'], nowPrice: 1.99, nowPromo: 'none', wedPrice: 1.99, wedPromo: 'none' },
+      { match: ['krentenbol'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'none' },
+      { match: ['beschuit'], nowPrice: 1.19, nowPromo: 'none', wedPrice: 1.19, wedPromo: 'none' },
+      { match: ['ontbijtkoek'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
+
+      // Groente & Fruit (zonder los 'ui', zodat 'vuilniszak' er niet op matcht)
+      { match: ['uien', 'ui 1k', 'ui 1kg', 'rode ui', 'witte ui'], nowPrice: 1.39, nowPromo: 'none', wedPrice: 1.39, wedPromo: 'none' },
+      { match: ['aardappel', 'kriel'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
+      { match: ['banaan', 'bananen'], nowPrice: 1.79, nowPromo: 'none', wedPrice: 1.79, wedPromo: 'none' },
+      { match: ['appel', 'appels'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
+      { match: ['peer', 'peren'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'none' },
+      { match: ['aardbei', 'aardbeien'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 3.49, wedPromo: 'none' },
+      { match: ['blauwe bes'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 2.99, wedPromo: 'none' },
+      { match: ['druif', 'druiven'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 2.99, wedPromo: 'none' },
+      { match: ['tomaat', 'tomaten'], nowPrice: 1.99, nowPromo: 'none', wedPrice: 1.99, wedPromo: 'none' },
+      { match: ['komkommer'], nowPrice: 1.09, nowPromo: 'none', wedPrice: 1.09, wedPromo: 'none' },
+      { match: ['paprika'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
+      { match: ['avocado'], nowPrice: 1.49, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'none' },
+      { match: ['broccoli'], nowPrice: 1.69, nowPromo: 'none', wedPrice: 1.69, wedPromo: 'none' },
+      { match: ['champignon'], nowPrice: 1.49, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'none' },
+      { match: ['wortel', 'wortelen'], nowPrice: 1.29, nowPromo: 'none', wedPrice: 1.29, wedPromo: 'none' },
+      { match: ['spinazie'], nowPrice: 1.99, nowPromo: 'none', wedPrice: 1.99, wedPromo: 'none' },
+      { match: ['ijsbergsla', 'rucola', 'zak sla'], nowPrice: 1.59, nowPromo: 'none', wedPrice: 1.59, wedPromo: 'none' },
+
+      // Zuivel, Kaas & Eieren
+      { match: ['eieren 12', 'eieren', 'doos eieren'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 3.49, wedPromo: 'none' },
+      { match: ['melk', 'halfvol', 'volle melk'], nowPrice: 1.49, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'none' },
+      { match: ['karnemelk'], nowPrice: 1.39, nowPromo: 'none', wedPrice: 1.39, wedPromo: 'none' },
+      { match: ['chocomel'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'none' },
+      { match: ['griekse yoghurt', 'yoghurt'], nowPrice: 1.99, nowPromo: 'none', wedPrice: 1.99, wedPromo: 'none' },
+      { match: ['kwark', 'skyr'], nowPrice: 2.19, nowPromo: 'none', wedPrice: 2.19, wedPromo: 'none' },
+      { match: ['roomboter', 'boter'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 2.99, wedPromo: 'none' },
+      { match: ['margarine', 'halvarine', 'becel'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
+      { match: ['kaas', 'jong belegen', 'belegen', 'oude kaas'], nowPrice: 4.99, nowPromo: 'none', wedPrice: 4.99, wedPromo: 'none' },
+      { match: ['mozzarella'], nowPrice: 1.49, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'none' },
+      { match: ['roomkaas', 'philadelphia', 'zuivelspread'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
+      { match: ['slagroom', 'kookroom'], nowPrice: 1.49, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'none' },
+      { match: ['hummus'], nowPrice: 2.19, nowPromo: 'none', wedPrice: 2.19, wedPromo: 'none' },
+
+      // Broodbeleg
+      { match: ['pindakaas'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 3.49, wedPromo: 'none' },
+      { match: ['chocopasta', 'nutella'], nowPrice: 3.99, nowPromo: 'none', wedPrice: 3.99, wedPromo: 'none' },
+      { match: ['hagelslag'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
+      { match: ['jam'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'none' },
+      { match: ['honing'], nowPrice: 3.29, nowPromo: 'none', wedPrice: 3.29, wedPromo: 'none' },
+      { match: ['havermout'], nowPrice: 1.19, nowPromo: 'none', wedPrice: 1.19, wedPromo: 'none' },
+      { match: ['cruesli', 'muesli', 'granola'], nowPrice: 3.29, nowPromo: 'none', wedPrice: 3.29, wedPromo: 'none' },
+
+      // Wereldkeuken, Pasta, Rijst & Sauzen
+      { match: ['wraps', 'wrap', 'tortilla'], nowPrice: 1.89, nowPromo: 'none', wedPrice: 1.89, wedPromo: 'none' },
+      { match: ['spaghetti', 'penne', 'macaroni', 'tagliatelle', 'fusilli', 'pasta'], nowPrice: 1.49, nowPromo: 'none', wedPrice: 1.49, wedPromo: 'none' },
+      { match: ['rijst', 'basmati', 'jasmijn', 'pandan'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'none' },
+      { match: ['pastasaus', 'tomatensaus'], nowPrice: 2.19, nowPromo: 'none', wedPrice: 2.19, wedPromo: 'none' },
+      { match: ['pesto'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'none' },
+      { match: ['olijfolie'], nowPrice: 7.99, nowPromo: 'none', wedPrice: 7.99, wedPromo: 'none' },
+      { match: ['zonnebloemolie'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 2.99, wedPromo: 'none' },
+      { match: ['soep', 'unox'], nowPrice: 2.79, nowPromo: 'none', wedPrice: 2.79, wedPromo: 'none' },
+      { match: ['kokosmelk'], nowPrice: 1.69, nowPromo: 'none', wedPrice: 1.69, wedPromo: 'none' },
+      { match: ['mayo', 'mayonaise'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
+      { match: ['ketchup', 'curry'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'none' },
+
+      // Huishouden, Verzorging & Dieren
+      { match: ['dikke bleek', 'bleek'], nowPrice: 1.19, nowPromo: 'none', wedPrice: 1.19, wedPromo: 'none' },
+      { match: ['ajax', 'allesreiniger'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
+      { match: ['vuilniszak', 'vuilniszakken', 'pedaalemmerzak'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
+      { match: ['afwasmiddel', 'dreft'], nowPrice: 2.79, nowPromo: 'none', wedPrice: 2.79, wedPromo: 'none' },
+      { match: ['vaatwastablet', 'finish'], nowPrice: 9.99, nowPromo: 'none', wedPrice: 9.99, wedPromo: 'none' },
+      { match: ['wasmiddel', 'ariel', 'robijn', 'persil'], nowPrice: 9.49, nowPromo: 'none', wedPrice: 9.49, wedPromo: 'none' },
+      { match: ['wasverzachter'], nowPrice: 3.99, nowPromo: 'none', wedPrice: 3.99, wedPromo: 'none' },
+      { match: ['wc-papier', 'toiletpapier'], nowPrice: 4.99, nowPromo: 'none', wedPrice: 4.99, wedPromo: 'none' },
+      { match: ['keukenrol'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 2.99, wedPromo: 'none' },
+      { match: ['handschoen', 'handschoenen'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 3.49, wedPromo: 'none' },
+      { match: ['shampoo', 'douchegel'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 3.49, wedPromo: 'none' },
+      { match: ['tandpasta'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 2.99, wedPromo: 'none' },
+      { match: ['deodorant', 'deo'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 3.49, wedPromo: 'none' },
+      { match: ['kattenvoer', 'kattenbrok'], nowPrice: 5.99, nowPromo: 'none', wedPrice: 5.99, wedPromo: 'none' }
     ];
+
 
 
     const KEYWORD_RULES = [
