@@ -234,7 +234,7 @@
 
         <div class="flex items-center justify-between pt-0.5">
           <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
-            <input type="checkbox" id="toggle-sink-checked" onchange="sinkChecked=this.checked; renderStoreCards();" class="w-4 h-4 rounded text-emerald-600" checked>
+            <input type="checkbox" id="toggle-sink-checked" onchange="sinkChecked=this.checked; renderAll();" class="w-4 h-4 rounded text-emerald-600" checked>
             <span>Gepakte items onderaan</span>
           </label>
           <button type="submit" class="h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
@@ -369,6 +369,9 @@
     ];
 
     const DUTCH_PRICE_DB = [
+      // AH Folderactie 21 t/m 27 december 2026: Alle Remia, Gouda's Glorie, Mad Sauce en Yildriz sauzen 1+1 gratis
+      { match: ['remia', 'mayo', 'mayonaise', "gouda's glorie", 'goudas glorie', 'mad sauce', 'yildriz'], storeId: 'ah', nowPrice: 2.49, nowPromo: '1+1', wedPrice: 2.49, wedPromo: '1+1', promoNote: 'AH 21 t/m 27 dec: 1+1 gratis (combineren mogelijk)' },
+
       // Drinken, Koffie & Thee
       { match: ['cola', 'coca-cola', 'pepsi', 'fanta', 'sprite', '7up'], nowPrice: 2.59, nowPromo: 'none', wedPrice: 2.59, wedPromo: 'none' },
       { match: ['barleduc', 'bar-le-duc', 'waterflessen', 'water'], nowPrice: 3.29, nowPromo: 'none', wedPrice: 3.29, wedPromo: 'none' },
@@ -403,7 +406,7 @@
       { match: ['beschuit'], nowPrice: 1.19, nowPromo: 'none', wedPrice: 1.19, wedPromo: 'none' },
       { match: ['ontbijtkoek'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
 
-      // Groente & Fruit (zonder los 'ui', zodat 'vuilniszak' er niet op matcht)
+      // Groente & Fruit
       { match: ['uien', 'ui 1k', 'ui 1kg', 'rode ui', 'witte ui'], nowPrice: 1.39, nowPromo: 'none', wedPrice: 1.39, wedPromo: 'none' },
       { match: ['aardappel', 'kriel'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
       { match: ['banaan', 'bananen'], nowPrice: 1.79, nowPromo: 'none', wedPrice: 1.79, wedPromo: 'none' },
@@ -456,7 +459,7 @@
       { match: ['zonnebloemolie'], nowPrice: 2.99, nowPromo: 'none', wedPrice: 2.99, wedPromo: 'none' },
       { match: ['soep', 'unox'], nowPrice: 2.79, nowPromo: 'none', wedPrice: 2.79, wedPromo: 'none' },
       { match: ['kokosmelk'], nowPrice: 1.69, nowPromo: 'none', wedPrice: 1.69, wedPromo: 'none' },
-      { match: ['mayo', 'mayonaise'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
+      { match: ['remia', 'mayo', 'mayonaise'], nowPrice: 2.49, nowPromo: 'none', wedPrice: 2.49, wedPromo: 'none' },
       { match: ['ketchup', 'curry'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 2.29, wedPromo: 'none' },
 
       // Huishouden, Verzorging & Dieren
@@ -482,7 +485,7 @@
       { words: ['kaas', 'ham', 'salami', 'hummus'], category: 'deli' },
       { words: ['kipfilet', 'kip', 'gehakt', 'biefstuk', 'lamskotelet', 'shoarma', 'vlees'], category: 'meat' },
       { words: ['melk', 'yoghurt', 'kwark', 'boter', 'eieren'], category: 'dairy' },
-      { words: ['pasta', 'rijst', 'saus', 'olie', 'soep', 'wraps', 'wrap', 'tortilla'], category: 'pantry' },
+      { words: ['pasta', 'rijst', 'saus', 'olie', 'soep', 'wraps', 'wrap', 'tortilla', 'mayo', 'mayonaise', 'remia', 'ketchup', 'curry', "gouda's glorie", 'mad sauce', 'yildriz'], category: 'pantry' },
       { words: ['koffie', 'thee', 'hagelslag', 'pindakaas', 'jam'], category: 'breakfast' },
       { words: ['cola', 'fanta', 'sprite', 'water', 'barleduc', 'sap'], category: 'drinks' },
       { words: ['chips', 'nootjes', 'chocolade', 'koek', 'snoep'], category: 'snacks' },
@@ -509,9 +512,20 @@
     function calcPromo(unitPrice, qty, promo) {
       const base = unitPrice * qty;
       if (unitPrice <= 0) return { finalTotal: 0, unitEffective: 0, label: '' };
-      if (promo === '1+1') { const pay = Math.ceil(qty / 2); return { finalTotal: pay * unitPrice, unitEffective: (pay * unitPrice) / qty, label: '1+1' }; }
-      if (promo === '2e50') { const pairs = Math.floor(qty / 2); const rem = qty % 2; const tot = pairs * unitPrice * 1.5 + rem * unitPrice; return { finalTotal: tot, unitEffective: tot / qty, label: '2e halve' }; }
-      if (promo === '2+1') { const pay = qty - Math.floor(qty / 3); return { finalTotal: pay * unitPrice, unitEffective: (pay * unitPrice) / qty, label: '2+1' }; }
+      if (promo === '1+1') {
+        const pay = Math.ceil(qty / 2);
+        return { finalTotal: pay * unitPrice, unitEffective: qty === 1 ? unitPrice * 0.5 : (pay * unitPrice) / qty, label: '1+1' };
+      }
+      if (promo === '2e50') {
+        const pairs = Math.floor(qty / 2);
+        const rem = qty % 2;
+        const tot = pairs * unitPrice * 1.5 + rem * unitPrice;
+        return { finalTotal: tot, unitEffective: qty === 1 ? unitPrice * 0.75 : tot / qty, label: '2e halve' };
+      }
+      if (promo === '2+1') {
+        const pay = qty - Math.floor(qty / 3);
+        return { finalTotal: pay * unitPrice, unitEffective: qty < 3 ? unitPrice * (2/3) : (pay * unitPrice) / qty, label: '2+1' };
+      }
       if (promo === '25pct') return { finalTotal: base * 0.75, unitEffective: unitPrice * 0.75, label: '-25%' };
       if (promo === '35pct') return { finalTotal: base * 0.65, unitEffective: unitPrice * 0.65, label: '-35%' };
       if (promo === '50pct') return { finalTotal: base * 0.5, unitEffective: unitPrice * 0.5, label: '-50%' };
@@ -531,13 +545,17 @@
         else if (nowFin.finalTotal < wedFin.finalTotal - 0.01) { recommendation = 'now'; diffAmount = wedFin.finalTotal - nowFin.finalTotal; }
       }
       const bestTotal = Math.min(nowFin.finalTotal || wedFin.finalTotal, wedFin.finalTotal || nowFin.finalTotal);
-      const bestEffectiveUnit = qty > 0 ? bestTotal / qty : 0;
+      const bestEffectiveUnit = Math.min(nowFin.unitEffective || wedFin.unitEffective, wedFin.unitEffective || nowFin.unitEffective);
       return { nowFin, wedFin, recommendation, diffAmount, bestTotal, bestEffectiveUnit };
     }
 
-    function lookupLocalDutchPrice(name) {
+    function lookupLocalDutchPrice(name, storeId = null) {
       const l = name.toLowerCase();
-      return DUTCH_PRICE_DB.find(p => p.match.some(m => l.includes(m))) || null;
+      if (storeId) {
+        const storeMatch = DUTCH_PRICE_DB.find(p => p.storeId === storeId && p.match.some(m => l.includes(m)));
+        if (storeMatch) return storeMatch;
+      }
+      return DUTCH_PRICE_DB.find(p => !p.storeId && p.match.some(m => l.includes(m))) || null;
     }
 
     function detectCategory(name) {
@@ -569,6 +587,37 @@
         byNorm[k].push(it);
       });
       return Object.values(byNorm).filter(group => new Set(group.map(x => x.storeId)).size >= 2);
+    }
+
+    // Automatisch dubbele producten vergelijken en de duurste verwijderen
+    function resolveDuplicatesAutomatically() {
+      if (!duplicateCheckEnabled) return 0;
+      const groups = findDuplicates();
+      if (!groups.length) return 0;
+
+      const toRemove = new Set();
+      let lastMessage = '';
+
+      groups.forEach(group => {
+        const scored = group.map(it => {
+          const t = analyzeItemTiming(it);
+          const effectiveUnit = t.bestEffectiveUnit > 0 ? t.bestEffectiveUnit : Number.MAX_SAFE_INTEGER;
+          return { it, effectiveUnit };
+        }).sort((a, b) => a.effectiveUnit - b.effectiveUnit);
+
+        const cheapest = scored[0].it;
+        const removedItems = scored.slice(1);
+        removedItems.forEach(r => toRemove.add(r.it.id));
+
+        const removedStores = removedItems.map(r => getStoreById(r.it.storeId).shortName).join(', ');
+        lastMessage = `${cheapest.name}: goedkoopst bij ${getStoreById(cheapest.storeId).shortName}, verwijderd bij ${removedStores}`;
+      });
+
+      if (toRemove.size > 0) {
+        items = items.filter(it => !toRemove.has(it.id));
+        showToast(`Dubbel opgeruimd — ${lastMessage}`);
+      }
+      return toRemove.size;
     }
 
     async function persistRoomState() {
@@ -653,7 +702,7 @@
       const curStore = document.getElementById('input-store').value;
       const other = items.find(i => !i.checked && i.storeId !== curStore && normalizeName(i.name) === norm);
       if (duplicateCheckEnabled && other) {
-        hint.innerHTML = `Let op: <strong>${other.name}</strong> staat al bij <strong>${getStoreById(other.storeId).shortName}</strong>.`;
+        hint.innerHTML = `Let op: <strong>${other.name}</strong> staat al bij <strong>${getStoreById(other.storeId).shortName}</strong>. Bij toevoegen wordt automatisch de duurste verwijderd.`;
         hint.classList.remove('hidden');
       } else {
         hint.classList.add('hidden');
@@ -671,7 +720,7 @@
       let promoNow = document.getElementById('input-promo-now').value;
       let priceWed = parseEuroInput(document.getElementById('input-price-wed').value);
       let promoWed = document.getElementById('input-promo-wed').value;
-      const m = lookupLocalDutchPrice(name);
+      const m = lookupLocalDutchPrice(name, storeId);
       if (priceNow === 0 && m) { priceNow = m.nowPrice; if (promoNow === 'none') promoNow = m.nowPromo; }
       if (priceWed === 0 && m) { priceWed = m.wedPrice; if (promoWed === 'none') promoWed = m.wedPromo; }
       items.push({ id: 'i_' + Date.now(), name, storeId, aisleIndex, qty, priceNow, promoNow, priceWed: priceWed || priceNow, promoWed, checked: false });
@@ -679,9 +728,12 @@
       document.getElementById('input-qty').value = '1';
       document.getElementById('input-price-now').value = '';
       document.getElementById('input-price-wed').value = '';
+      document.getElementById('live-duplicate-hint').classList.add('hidden');
+
+      const removed = resolveDuplicatesAutomatically();
       await persistRoomState();
       renderAll();
-      showToast(`Toegevoegd aan ${getStoreById(storeId).shortName}`);
+      if (removed === 0) showToast(`Toegevoegd aan ${getStoreById(storeId).shortName}`);
     };
 
     window.toggleItemCheck = async function (id) {
@@ -694,7 +746,13 @@
 
     window.setStoreFilter = function (f) { activeStoreFilter = f; renderAll(); };
     window.setTimingFilter = function (f) { activeTimingFilter = f; renderAll(); };
-    window.toggleDuplicateCheck = async function () { duplicateCheckEnabled = !duplicateCheckEnabled; await persistRoomState(); renderAll(); };
+    window.toggleDuplicateCheck = async function () {
+      duplicateCheckEnabled = !duplicateCheckEnabled;
+      document.getElementById('header-dup-label').textContent = duplicateCheckEnabled ? 'Dubbel-check: AAN' : 'Dubbel-check: UIT';
+      if (duplicateCheckEnabled) resolveDuplicatesAutomatically();
+      await persistRoomState();
+      renderAll();
+    };
     window.toggleSettingsDrawer = function () { document.getElementById('settings-drawer').classList.toggle('hidden'); };
     window.openRoomModal = function () { document.getElementById('room-modal').classList.remove('hidden'); };
     window.copyRoomCode = function () { navigator.clipboard?.writeText(roomCode); showToast(`Code ${roomCode} gekopieerd!`); };
@@ -710,12 +768,21 @@
     window.runFolderCheckForAll = async function () {
       let n = 0;
       items.filter(i => !i.checked).forEach(it => {
-        const m = lookupLocalDutchPrice(it.name);
-        if (m) { it.priceNow = m.nowPrice; it.promoNow = m.nowPromo; it.priceWed = m.wedPrice; it.promoWed = m.wedPromo; n++; }
+        const m = lookupLocalDutchPrice(it.name, it.storeId);
+        if (m) {
+          it.priceNow = m.nowPrice;
+          it.promoNow = m.nowPromo;
+          it.priceWed = m.wedPrice;
+          it.promoWed = m.wedPromo;
+          const cat = detectCategory(it.name);
+          if (cat) it.aisleIndex = mapCategoryToAisle(it.storeId, cat);
+          n++;
+        }
       });
+      const removed = resolveDuplicatesAutomatically();
       await persistRoomState();
       renderAll();
-      showToast(`${n} producten bijgewerkt met basisprijzen`);
+      if (removed === 0) showToast(`${n} producten bijgewerkt met folder- en basisprijzen`);
     };
 
     window.openBulkModal = function () { document.getElementById('bulk-modal').classList.remove('hidden'); };
@@ -738,7 +805,7 @@
           if (qm) { qty = parseInt(qm[1], 10); p = qm[2]; }
           p = p.replace(/([a-zA-Z])(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|l)\b/gi, '$1 $2 $3').trim();
           const clean = p.charAt(0).toUpperCase() + p.slice(1);
-          const m = lookupLocalDutchPrice(clean);
+          const m = lookupLocalDutchPrice(clean, cur);
           out.push({ name: clean, storeId: cur, aisleIndex: mapCategoryToAisle(cur, detectCategory(clean)), qty, priceNow: m?.nowPrice || 0, promoNow: m?.nowPromo || 'none', priceWed: m?.wedPrice || 0, promoWed: m?.wedPromo || 'none' });
         });
       });
@@ -758,9 +825,10 @@
       list.forEach((e, idx) => items.push({ ...e, id: 'b_' + Date.now() + '_' + idx, checked: false }));
       document.getElementById('bulk-textarea').value = '';
       document.getElementById('bulk-modal').classList.add('hidden');
+      const removed = resolveDuplicatesAutomatically();
       await persistRoomState();
       renderAll();
-      showToast(`${list.length} producten toegevoegd!`);
+      if (removed === 0) showToast(`${list.length} producten toegevoegd!`);
     };
 
     window.openEditModal = function (id) {
@@ -791,6 +859,7 @@
       it.priceWed = parseEuroInput(document.getElementById('edit-price-wed').value) || it.priceNow;
       it.promoWed = document.getElementById('edit-promo-wed').value;
       document.getElementById('edit-modal').classList.add('hidden');
+      resolveDuplicatesAutomatically();
       await persistRoomState();
       renderAll();
     };
@@ -872,11 +941,16 @@
             ${sItems.length === 0 ? `<div class="p-4 text-center text-xs text-slate-400">Geen boodschappen</div>` :
               `<ul class="divide-y divide-slate-100">${sItems.map(it => {
                 const t = analyzeItemTiming(it);
+                const promoBadge = t.nowFin.label || t.wedFin.label;
                 return `<li class="flex items-center justify-between p-3.5 ${it.checked ? 'opacity-50 item-checked' : ''}">
                   <div onclick="toggleItemCheck('${it.id}')" class="flex items-center gap-3 flex-1 cursor-pointer">
                     <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center ${it.checked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300'}">${it.checked ? '✓' : ''}</div>
                     <div>
-                      <div class="text-[10px] font-bold text-slate-500">${s.aisles[it.aisleIndex] || ''} ${t.recommendation === 'wed' ? '• 📅 WOENSDAG' : t.recommendation === 'now' ? '• 🟢 NU' : ''}</div>
+                      <div class="text-[10px] font-bold text-slate-500 flex items-center gap-1.5 flex-wrap">
+                        <span>${s.aisles[it.aisleIndex] || ''}</span>
+                        ${t.recommendation === 'wed' ? '<span class="text-blue-700">• 📅 WOENSDAG</span>' : t.recommendation === 'now' ? '<span class="text-emerald-700">• 🟢 NU</span>' : ''}
+                        ${promoBadge ? `<span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 font-extrabold">🔥 ${promoBadge}</span>` : ''}
+                      </div>
                       <div class="item-title text-sm font-semibold">${it.qty}× ${it.name}</div>
                     </div>
                   </div>
@@ -896,7 +970,7 @@
       document.getElementById('toast-text').textContent = msg;
       box.classList.remove('opacity-0', 'translate-y-3');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('opacity-0', 'translate-y-3'), 2800);
+      toastTimer = setTimeout(() => box.classList.add('opacity-0', 'translate-y-3'), 3400);
     }
 
     populateStoreDropdowns();
