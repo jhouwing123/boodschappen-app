@@ -348,24 +348,15 @@
     </div>
   </div>
 
-  <!-- JOUW LIVE FIREBASE KOPPELING -->
+  <!-- JOUW LIVE FIREBASE REALTIME DATABASE KOPPELING -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDQuJ4Gh2jPey6dB8HNth7TLIc06Al1g5Y",
-      authDomain: "boodschappen-41fad.firebaseapp.com",
-      projectId: "boodschappen-41fad",
-      storageBucket: "boodschappen-41fad.firebasestorage.app",
-      messagingSenderId: "71309939276",
-      appId: "1:71309939276:web:023ea1041884024e889ae9"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    const app = initializeApp({
+      databaseURL: "https://boodschappen-app-6e571-default-rtdb.europe-west1.firebasedatabase.app/"
+    });
+    const db = getDatabase(app);
 
     const DEFAULT_STORES = [
       { id: 'dirk', name: 'Dirk Pijnacker', shortName: 'Dirk', accentBg: 'bg-red-600', accentSoft: 'bg-red-50 text-red-700 border-red-200', badgeColor: 'bg-red-600 text-white', aliases: ['dirk', 'pijnacker'], aisles: ['1. Groente & Fruit','2. Bakkerij & Brood','3. Vleeswaren & Kaas','4. Vers Vlees','5. Zuivel & Eieren','6. Houdbaar & Pasta','7. Ontbijt & Koffie','8. Frisdrank & Sap','9. Snacks & Snoep','10. Diepvries','11. Huishouden'] },
@@ -410,12 +401,11 @@
     let duplicateCheckEnabled = true;
     let activeStoreFilter = 'all';
     let activeTimingFilter = 'all';
-    let collapsedStores = {};
     let clearConfirmPending = false;
     window.sinkChecked = true;
 
     let roomCode = (window.location.hash.match(/code=(\d{4})/) || [])[1] || localStorage.getItem('br_room_code') || '4829';
-    let unsubSnapshot = null;
+    let unsubRoom = null;
 
     function getStoreById(id) { return DEFAULT_STORES.find(s => s.id === id) || DEFAULT_STORES[0]; }
     function getOrderedStores() { return storeOrder.map(id => getStoreById(id)); }
@@ -491,7 +481,7 @@
       localStorage.setItem('br_room_code', roomCode);
       localStorage.setItem('br_backup_' + roomCode, JSON.stringify({ items, storeOrder, duplicateCheckEnabled }));
       try {
-        await setDoc(doc(db, 'boodschappenlijsten', roomCode), {
+        await set(ref(db, 'boodschappenlijsten/' + roomCode), {
           items, storeOrder, duplicateCheckEnabled, updatedAt: Date.now()
         });
         setSyncUI('online', `Live synct (code ${roomCode})`);
@@ -510,16 +500,17 @@
     }
 
     function subscribeToRoom(code) {
-      if (unsubSnapshot) unsubSnapshot();
+      if (typeof unsubRoom === 'function') unsubRoom();
       roomCode = code;
       localStorage.setItem('br_room_code', code);
       window.history.replaceState(null, '', '#code=' + code);
       setSyncUI('connecting', `Verbinden met ${code}...`);
 
-      unsubSnapshot = onSnapshot(doc(db, 'boodschappenlijsten', code), (snap) => {
+      const roomRef = ref(db, 'boodschappenlijsten/' + code);
+      unsubRoom = onValue(roomRef, (snap) => {
         if (snap.exists()) {
-          const data = snap.data();
-          items = Array.isArray(data.items) ? data.items : [];
+          const data = snap.val();
+          items = Array.isArray(data.items) ? data.items : (data.items ? Object.values(data.items) : []);
           if (Array.isArray(data.storeOrder) && data.storeOrder.length === DEFAULT_STORES.length) storeOrder = data.storeOrder;
           if (typeof data.duplicateCheckEnabled === 'boolean') duplicateCheckEnabled = data.duplicateCheckEnabled;
         } else {
@@ -815,7 +806,7 @@
     }
 
     populateStoreDropdowns();
-    signInAnonymously(auth).finally(() => subscribeToRoom(roomCode));
+    subscribeToRoom(roomCode);
   </script>
 </body>
 </html>
