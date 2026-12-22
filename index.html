@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boodschappenroute &amp; Folder-adviseur</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .item-checked .item-title {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: #94a3b8;
+    }
+    @keyframes popCheck {
+      0% { transform: scale(0.85); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .animate-check { animation: popCheck 0.2s ease-out; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-down { animation: slideDown 0.22s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-28">
+
+  <!-- TOP STICKY HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3.5 sm:px-5 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 truncate leading-tight">
+              Boodschappenroute &amp; Folder-adviseur
+            </h1>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
+              <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+              <span id="sync-status-text" class="truncate">Verbinden met Firebase...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openRoomModal()" class="px-2.5 py-1.5 sm:py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="hidden md:inline text-emerald-700 font-semibold">Code:</span>
+            <span id="header-room-code" class="font-mono font-black tracking-wider text-emerald-950">----</span>
+          </button>
+
+          <button id="header-dup-toggle" onclick="toggleDuplicateCheck()" class="px-2.5 py-1.5 sm:py-2 rounded-xl font-bold text-xs flex items-center gap-1 border transition active:scale-95 bg-amber-50 text-amber-800 border-amber-200">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+            <span class="hidden lg:inline" id="header-dup-label">Dubbel-check: AAN</span>
+          </button>
+
+          <button onclick="openBulkModal()" class="px-2.5 py-1.5 sm:py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs flex items-center gap-1 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span class="hidden sm:inline">Plakken</span>
+          </button>
+
+          <button onclick="toggleSettingsDrawer()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- LIVE COUNTER -->
+      <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 rounded-2xl px-3 py-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Nog te pakken:</span>
+          <span id="remaining-count" class="text-base sm:text-lg font-black text-slate-900">0</span>
+          <span id="total-count" class="text-xs font-semibold text-slate-500">van 0 producten</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="progress-percent" class="text-xs font-extrabold text-emerald-700">0%</span>
+          <div class="w-20 sm:w-28 h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="global-progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIMING FILTER TABS -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5">
+        <button id="timing-filter-all" onclick="setTimingFilter('all')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 border bg-slate-900 text-white border-slate-900">
+          <span>Alles tonen</span>
+          <span id="count-timing-all" class="px-1.5 rounded-full text-[10px] bg-white/20 text-white">0</span>
+        </button>
+        <button id="timing-filter-now" onclick="setTimingFilter('now')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 border bg-emerald-50 text-emerald-900 border-emerald-200">
+          <span>🟢 Alleen NU halen</span>
+          <span id="count-timing-now" class="px-1.5 rounded-full text-[10px] bg-emerald-600 text-white">0</span>
+        </button>
+        <button id="timing-filter-wed" onclick="setTimingFilter('wed')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 border bg-blue-50 text-blue-900 border-blue-200">
+          <span>📅 Alleen WOENSDAG halen</span>
+          <span id="count-timing-wed" class="px-1.5 rounded-full text-[10px] bg-blue-600 text-white">0</span>
+        </button>
+      </div>
+
+      <div id="store-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 pb-0.5"></div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-4xl mx-auto px-3.5 sm:px-5 pt-4 space-y-4">
+
+    <!-- STRATEGY DASHBOARD -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl shadow-md border border-slate-700/80 p-4 sm:p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider mb-1">
+            <span>📅 Woensdag Folder-adviseur</span>
+          </div>
+          <h2 class="text-base sm:text-lg font-black tracking-tight text-white">Boodschappen-strategie Dashboard</h2>
+          <p class="text-xs text-slate-300 mt-0.5">Vergelijkt huidige prijzen (t/m dinsdag) met de nieuwe folders vanaf woensdag.</p>
+        </div>
+        <button onclick="runFolderCheckForAll()" class="px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-extrabold text-xs shadow-md flex items-center gap-2 transition shrink-0">
+          <span>⚡ Vul folderprijzen automatisch in</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div id="strat-card-today" class="rounded-2xl bg-white/10 border border-white/15 p-3.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">1. Alles vandaag</span>
+            <span id="strat-badge-today" class="hidden px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black">Beste keus</span>
+          </div>
+          <div id="strat-total-today" class="text-xl sm:text-2xl font-black text-white mt-2">€ 0,00</div>
+        </div>
+
+        <div id="strat-card-wed" class="rounded-2xl bg-white/10 border border-white/15 p-3.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">2. Alles woensdag</span>
+            <span id="strat-badge-wed" class="hidden px-2 py-0.5 rounded-full bg-blue-400 text-slate-950 text-[10px] font-black">Beste keus</span>
+          </div>
+          <div id="strat-total-wed" class="text-xl sm:text-2xl font-black text-white mt-2">€ 0,00</div>
+        </div>
+
+        <div id="strat-card-split" class="rounded-2xl bg-emerald-500/15 border-2 border-emerald-400/60 p-3.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">3. Slim splitsen</span>
+            <span id="strat-badge-split" class="px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black">Voordeligst</span>
+          </div>
+          <div class="flex items-baseline gap-2 flex-wrap mt-2">
+            <span id="strat-total-split" class="text-xl sm:text-2xl font-black text-emerald-300">€ 0,00</span>
+            <span id="strat-savings-split" class="text-xs font-extrabold text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded-lg">Bespaar € 0,00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5">
+        <div id="strategy-advice-text" class="text-xs sm:text-sm text-slate-100 leading-relaxed font-medium">
+          Voeg producten toe om het voordeligste moment te berekenen.
+        </div>
+      </div>
+    </section>
+
+    <!-- DUPLICATE ALERT BANNER -->
+    <section id="duplicate-alert-banner" class="hidden animate-slide-down bg-amber-50 border-2 border-amber-300 rounded-2xl shadow-sm p-3.5 sm:p-4 space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <h2 id="dup-banner-title" class="text-sm sm:text-base font-extrabold text-amber-950">Dubbel product gevonden!</h2>
+        <button onclick="toggleDuplicateCheck()" class="text-[11px] font-bold text-amber-800 underline">Uitzetten</button>
+      </div>
+      <div id="duplicate-cards-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ADD ITEM CARD -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4">
+      <form id="add-item-form" onsubmit="handleAddItem(event)" class="space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <div class="sm:col-span-5">
+            <input type="text" id="input-name" placeholder="Product (bijv. Kipfilet, Cola Zero, Melk...)" required oninput="handleSmartSuggest()" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="sm:col-span-4">
+            <select id="input-store" onchange="updateAisleDropdown(); handleSmartSuggest();" class="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm font-semibold"></select>
+          </div>
+          <div class="grid grid-cols-3 sm:col-span-3 gap-1.5">
+            <select id="input-aisle" class="col-span-2 h-11 px-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-medium"></select>
+            <input type="number" id="input-qty" value="1" min="1" max="99" class="col-span-1 h-11 px-2 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-center" />
+          </div>
+        </div>
+
+        <div id="live-duplicate-hint" class="hidden rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-950"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-2.5 grid grid-cols-2 gap-1.5">
+            <input type="text" inputmode="decimal" id="input-price-now" placeholder="Nu € 0,00" class="w-full h-10 px-2.5 rounded-lg bg-white border border-emerald-300 text-sm font-bold" />
+            <select id="input-promo-now" class="w-full h-10 px-2 rounded-lg bg-white border border-emerald-300 text-xs font-semibold">
+              <option value="none">Nu: Geen actie</option>
+              <option value="1+1">1 + 1 Gratis</option>
+              <option value="2e50">2e Halve Prijs</option>
+              <option value="2+1">2 + 1 Gratis</option>
+              <option value="25pct">25% Korting</option>
+              <option value="35pct">35% Korting</option>
+              <option value="50pct">50% Korting</option>
+              <option value="folder">Folder-actie</option>
+            </select>
+          </div>
+          <div class="rounded-xl bg-blue-50/70 border border-blue-200 p-2.5 grid grid-cols-2 gap-1.5">
+            <input type="text" inputmode="decimal" id="input-price-wed" placeholder="Woe € 0,00" class="w-full h-10 px-2.5 rounded-lg bg-white border border-blue-300 text-sm font-bold" />
+            <select id="input-promo-wed" class="w-full h-10 px-2 rounded-lg bg-white border border-blue-300 text-xs font-semibold">
+              <option value="none">Woe: Geen actie</option>
+              <option value="1+1">1 + 1 Gratis</option>
+              <option value="2e50">2e Halve Prijs</option>
+              <option value="2+1">2 + 1 Gratis</option>
+              <option value="25pct">25% Korting</option>
+              <option value="35pct">35% Korting</option>
+              <option value="50pct">50% Korting</option>
+              <option value="folder">Folder-actie</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-0.5">
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+            <input type="checkbox" id="toggle-sink-checked" onchange="sinkChecked=this.checked; renderStoreCards();" class="w-4 h-4 rounded text-emerald-600" checked>
+            <span>Gepakte items onderaan</span>
+          </label>
+          <button type="submit" class="h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
+            + Toevoegen
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STORES CONTAINER -->
+    <div id="stores-container" class="space-y-4"></div>
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200 max-w-[92vw]">
+    <div class="bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 border border-slate-700">
+      <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toast-text">Klaar</span>
+    </div>
+  </div>
+
+  <!-- ROOM CODE MODAL -->
+  <div id="room-modal" class="fixed inset-0 z-40 hidden bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Samen beheren (Live Firebase Sync)</h3>
+          <p class="text-xs text-slate-500">Gebruik dezelfde 4-cijferige code op beide telefoons.</p>
+        </div>
+        <button onclick="document.getElementById('room-modal').classList.add('hidden')" class="p-2 rounded-xl bg-slate-100">✕</button>
+      </div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
+        <span class="text-[11px] font-bold uppercase text-emerald-700">Jullie actieve gezinscode</span>
+        <div id="modal-current-room-code" class="text-3xl font-mono font-black tracking-[0.25em] text-emerald-950 my-1">----</div>
+        <p class="text-xs text-emerald-800">Alles wordt live gesynchroniseerd via Firebase.</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="copyRoomCode()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">Kopieer code</button>
+        <button onclick="generateNewRoomCode()" class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs">Nieuwe code</button>
+      </div>
+      <div class="border-t pt-3 flex gap-2">
+        <input type="text" id="join-room-input" maxlength="4" inputmode="numeric" placeholder="Bijv. 4829" class="flex-1 h-11 rounded-xl bg-slate-50 border border-slate-300 font-mono text-base font-black tracking-widest text-center" />
+        <button onclick="joinExistingRoom()" class="px-5 h-11 rounded-xl bg-slate-900 text-white font-bold text-xs">Verbinden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BULK MODAL -->
+  <div id="bulk-modal" class="fixed inset-0 z-40 hidden bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Snel lijstje plakken (WhatsApp / Keep)</h3>
+          <p class="text-xs text-slate-500">Bijv: <code>AH; appels 1 kg, peren3kg. Hoogvliet; waterflessen barleduc</code></p>
+        </div>
+        <button onclick="document.getElementById('bulk-modal').classList.add('hidden')" class="p-2 rounded-xl bg-slate-100">✕</button>
+      </div>
+      <select id="bulk-default-store" onchange="updateBulkPreview()" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold"></select>
+      <textarea id="bulk-textarea" rows="5" oninput="updateBulkPreview()" placeholder="Plak hier jullie WhatsApp-bericht..." class="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-sm"></textarea>
+      <div id="bulk-preview-container" class="hidden rounded-xl bg-indigo-50/70 border border-indigo-200 p-2.5 max-h-40 overflow-y-auto space-y-1 text-xs"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="document.getElementById('bulk-modal').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-semibold">Annuleren</button>
+        <button onclick="processBulkImport()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Sorteren &amp; Toevoegen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div id="edit-modal" class="fixed inset-0 z-40 hidden bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Product bewerken</h3>
+        <button onclick="document.getElementById('edit-modal').classList.add('hidden')" class="p-2 rounded-xl bg-slate-100">✕</button>
+      </div>
+      <input type="hidden" id="edit-id" />
+      <div class="grid grid-cols-3 gap-2">
+        <input type="text" id="edit-name" class="col-span-2 h-11 px-3 rounded-xl bg-slate-50 border text-sm font-semibold" />
+        <input type="number" id="edit-qty" min="1" class="h-11 px-3 rounded-xl bg-slate-50 border text-sm font-bold" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="edit-store" onchange="updateEditAisleDropdown()" class="h-11 px-2 rounded-xl bg-slate-50 border text-xs font-semibold"></select>
+        <select id="edit-aisle" class="h-11 px-2 rounded-xl bg-slate-50 border text-xs font-semibold"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input type="text" id="edit-price-now" placeholder="Nu €" class="h-10 px-2.5 rounded-lg border text-sm font-bold" />
+        <select id="edit-promo-now" class="h-10 px-2 rounded-lg border text-xs font-semibold">
+          <option value="none">Nu: Geen</option><option value="1+1">1+1 Gratis</option><option value="2e50">2e Halve</option><option value="2+1">2+1 Gratis</option><option value="25pct">25%</option><option value="35pct">35%</option><option value="50pct">50%</option><option value="folder">Folder</option>
+        </select>
+        <input type="text" id="edit-price-wed" placeholder="Woe €" class="h-10 px-2.5 rounded-lg border text-sm font-bold" />
+        <select id="edit-promo-wed" class="h-10 px-2 rounded-lg border text-xs font-semibold">
+          <option value="none">Woe: Geen</option><option value="1+1">1+1 Gratis</option><option value="2e50">2e Halve</option><option value="2+1">2+1 Gratis</option><option value="25pct">25%</option><option value="35pct">35%</option><option value="50pct">50%</option><option value="folder">Folder</option>
+        </select>
+      </div>
+      <div class="flex justify-between pt-2">
+        <button onclick="deleteFromEditModal()" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Verwijderen</button>
+        <button onclick="saveEditedItem()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Opslaan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS DRAWER -->
+  <div id="settings-drawer" class="fixed inset-0 z-40 hidden bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-2.5">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-extrabold">Lijstbeheer</h3>
+        <button onclick="toggleSettingsDrawer()" class="p-2 rounded-xl bg-slate-100">✕</button>
+      </div>
+      <button onclick="clearCheckedItems()" class="w-full py-3 px-4 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 font-bold text-xs text-left">Alle gepakte producten wissen</button>
+      <button onclick="uncheckAllItems()" class="w-full py-3 px-4 rounded-xl bg-slate-50 text-slate-800 border border-slate-200 font-bold text-xs text-left">Alle vinkjes resetten</button>
+      <button onclick="handleClearAllConfirm()" class="w-full py-3 px-4 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs text-left" id="clear-all-label">Hele boodschappenlijst leegmaken</button>
+    </div>
+  </div>
+
+  <!-- JOUW LIVE FIREBASE KOPPELING -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDQuJ4Gh2jPey6dB8HNth7TLIc06Al1g5Y",
+      authDomain: "boodschappen-41fad.firebaseapp.com",
+      projectId: "boodschappen-41fad",
+      storageBucket: "boodschappen-41fad.firebasestorage.app",
+      messagingSenderId: "71309939276",
+      appId: "1:71309939276:web:023ea1041884024e889ae9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const DEFAULT_STORES = [
+      { id: 'dirk', name: 'Dirk Pijnacker', shortName: 'Dirk', accentBg: 'bg-red-600', accentSoft: 'bg-red-50 text-red-700 border-red-200', badgeColor: 'bg-red-600 text-white', aliases: ['dirk', 'pijnacker'], aisles: ['1. Groente & Fruit','2. Bakkerij & Brood','3. Vleeswaren & Kaas','4. Vers Vlees','5. Zuivel & Eieren','6. Houdbaar & Pasta','7. Ontbijt & Koffie','8. Frisdrank & Sap','9. Snacks & Snoep','10. Diepvries','11. Huishouden'] },
+      { id: 'lidl', name: 'Lidl Berkel en Rodenrijs', shortName: 'Lidl', accentBg: 'bg-blue-700', accentSoft: 'bg-blue-50 text-blue-800 border-blue-200', badgeColor: 'bg-blue-700 text-yellow-300', aliases: ['lidl'], aisles: ['1. Groente & Fruit','2. Bake Off / Brood','3. Vlees & Vis','4. Koeling & Zuivel','5. Houdbaar','6. Non-Food','7. Koffie & Ontbijt','8. Koek & Chips','9. Dranken','10. Diepvries','11. Huishouden'] },
+      { id: 'hoogvliet', name: 'Hoogvliet Berkel en Rodenrijs', shortName: 'Hoogvliet', accentBg: 'bg-sky-600', accentSoft: 'bg-sky-50 text-sky-800 border-sky-200', badgeColor: 'bg-sky-600 text-white', aliases: ['hoogvliet'], aisles: ['1. Groente & Fruit','2. Verse Bakkerij','3. Vleeswaren & Kaas','4. Vers Vlees','5. Zuivel & Boter','6. Wereldkeuken & Pasta','7. Ontbijt & Beleg','8. Frisdrank & Sappen','9. Koek & Chips','10. Diepvries','11. Drogisterij'] },
+      { id: 'ah', name: 'Albert Heijn Berkel en Rodenrijs', shortName: 'Albert Heijn', accentBg: 'bg-cyan-600', accentSoft: 'bg-cyan-50 text-cyan-800 border-cyan-200', badgeColor: 'bg-cyan-600 text-white', aliases: ['ah', 'albert heijn', 'appie'], aisles: ['1. Groente & Fruit','2. Bakkerij & Gebak','3. Borrel, Kaas & Vleeswaren','4. Vers Vlees & Kip','5. Zuivel & Eieren','6. Pasta & Rijst','7. Ontbijt & Koffie','8. Frisdrank & Water','9. Chips & Zoetwaren','10. Diepvries','11. Huishouden'] },
+      { id: 'bakker', name: 'Bakker van Maanen Berkel en Rodenrijs', shortName: 'Bakker v. Maanen', accentBg: 'bg-amber-700', accentSoft: 'bg-amber-50 text-amber-900 border-amber-200', badgeColor: 'bg-amber-700 text-white', aliases: ['bakker', 'maanen', 'van maanen'], aisles: ['1. Heel & Gesneden Brood','2. Kleinbrood & Bolletjes','3. Croissants','4. Gebak & Koek','5. Hartig'] },
+      { id: 'slager', name: 'Slagerij Vleescentrum Leiden (Rotterdam)', shortName: 'Vleescentrum', accentBg: 'bg-rose-800', accentSoft: 'bg-rose-50 text-rose-900 border-rose-200', badgeColor: 'bg-rose-800 text-white', aliases: ['slager', 'vleescentrum', 'leiden', 'rotterdam'], aisles: ['1. Kip & Gevogelte','2. Rundvlees & Gehakt','3. Lamsvlees','4. BBQ & Gemarineerd','5. Diepvries','6. Kruiden & Sauzen'] },
+      { id: 'overig', name: 'Overig', shortName: 'Overig', accentBg: 'bg-slate-700', accentSoft: 'bg-slate-100 text-slate-800 border-slate-300', badgeColor: 'bg-slate-700 text-white', aliases: ['overig', 'kruidvat', 'action'], aisles: ['1. Drogisterij','2. Huishouden','3. Kleding','4. Tuin & Klussen','5. Overig'] }
+    ];
+
+    const DUTCH_PRICE_DB = [
+      { match: ['cola', 'coca-cola'], nowPrice: 2.59, nowPromo: 'none', wedPrice: 2.59, wedPromo: '1+1' },
+      { match: ['ben en jerry', 'ben & jerry', 'cookiedough', 'cookie dough'], nowPrice: 6.49, nowPromo: 'none', wedPrice: 6.49, wedPromo: '1+1' },
+      { match: ['barleduc', 'bar-le-duc', 'waterflessen'], nowPrice: 3.29, nowPromo: 'none', wedPrice: 3.29, wedPromo: '2e50' },
+      { match: ['kipfilet'], nowPrice: 7.49, nowPromo: 'folder', wedPrice: 8.95, wedPromo: 'none' },
+      { match: ['gehakt', 'rundergehakt'], nowPrice: 8.95, nowPromo: 'none', wedPrice: 7.49, wedPromo: 'folder' },
+      { match: ['banaan', 'bananen'], nowPrice: 1.69, nowPromo: 'none', wedPrice: 1.29, wedPromo: 'folder' },
+      { match: ['appel', 'appels'], nowPrice: 2.29, nowPromo: 'none', wedPrice: 1.79, wedPromo: 'folder' },
+      { match: ['peer', 'peren'], nowPrice: 2.19, nowPromo: 'none', wedPrice: 1.69, wedPromo: 'folder' },
+      { match: ['melk'], nowPrice: 1.35, nowPromo: 'none', wedPrice: 1.35, wedPromo: 'none' },
+      { match: ['yoghurt'], nowPrice: 2.39, nowPromo: 'none', wedPrice: 2.39, wedPromo: '2e50' },
+      { match: ['kaas'], nowPrice: 3.49, nowPromo: 'none', wedPrice: 2.99, wedPromo: 'folder' }
+    ];
+
+    const KEYWORD_RULES = [
+      { words: ['appel', 'banaan', 'peer', 'tomaat', 'komkommer', 'paprika', 'sla', 'ui', 'aardappel', 'fruit', 'groente'], category: 'produce' },
+      { words: ['brood', 'tijgerbrood', 'bolletjes', 'croissant', 'gebak'], category: 'bakery' },
+      { words: ['kaas', 'ham', 'salami', 'hummus'], category: 'deli' },
+      { words: ['kipfilet', 'kip', 'gehakt', 'biefstuk', 'lamskotelet', 'shoarma', 'vlees'], category: 'meat' },
+      { words: ['melk', 'yoghurt', 'kwark', 'boter', 'eieren'], category: 'dairy' },
+      { words: ['pasta', 'rijst', 'saus', 'olie', 'soep'], category: 'pantry' },
+      { words: ['koffie', 'thee', 'hagelslag', 'pindakaas', 'jam'], category: 'breakfast' },
+      { words: ['cola', 'fanta', 'sprite', 'water', 'barleduc', 'sap'], category: 'drinks' },
+      { words: ['chips', 'nootjes', 'chocolade', 'koek', 'snoep'], category: 'snacks' },
+      { words: ['friet', 'pizza', 'ijs', 'ben en jerry', 'diepvries'], category: 'frozen' },
+      { words: ['wc papier', 'wasmiddel', 'vaatwastabletten', 'shampoo', 'tandpasta'], category: 'household' }
+    ];
+
+    let items = [];
+    let storeOrder = DEFAULT_STORES.map(s => s.id);
+    let duplicateCheckEnabled = true;
+    let activeStoreFilter = 'all';
+    let activeTimingFilter = 'all';
+    let collapsedStores = {};
+    let clearConfirmPending = false;
+    window.sinkChecked = true;
+
+    let roomCode = (window.location.hash.match(/code=(\d{4})/) || [])[1] || localStorage.getItem('br_room_code') || '4829';
+    let unsubSnapshot = null;
+
+    function getStoreById(id) { return DEFAULT_STORES.find(s => s.id === id) || DEFAULT_STORES[0]; }
+    function getOrderedStores() { return storeOrder.map(id => getStoreById(id)); }
+    function formatEuro(v) { return '€ ' + (Number(v) || 0).toFixed(2).replace('.', ','); }
+    function parseEuroInput(s) { return parseFloat(String(s || '').replace(',', '.').replace(/[^\d.]/g, '')) || 0; }
+
+    function calcPromo(unitPrice, qty, promo) {
+      const base = unitPrice * qty;
+      if (unitPrice <= 0) return { finalTotal: 0, unitEffective: 0, label: '' };
+      if (promo === '1+1') { const pay = Math.ceil(qty / 2); return { finalTotal: pay * unitPrice, unitEffective: (pay * unitPrice) / qty, label: '1+1' }; }
+      if (promo === '2e50') { const pairs = Math.floor(qty / 2); const rem = qty % 2; const tot = pairs * unitPrice * 1.5 + rem * unitPrice; return { finalTotal: tot, unitEffective: tot / qty, label: '2e halve' }; }
+      if (promo === '2+1') { const pay = qty - Math.floor(qty / 3); return { finalTotal: pay * unitPrice, unitEffective: (pay * unitPrice) / qty, label: '2+1' }; }
+      if (promo === '25pct') return { finalTotal: base * 0.75, unitEffective: unitPrice * 0.75, label: '-25%' };
+      if (promo === '35pct') return { finalTotal: base * 0.65, unitEffective: unitPrice * 0.65, label: '-35%' };
+      if (promo === '50pct') return { finalTotal: base * 0.5, unitEffective: unitPrice * 0.5, label: '-50%' };
+      return { finalTotal: base, unitEffective: unitPrice, label: promo === 'folder' ? 'Folder' : '' };
+    }
+
+    function analyzeItemTiming(item) {
+      const qty = Math.max(1, parseInt(item.qty, 10) || 1);
+      const pNow = parseFloat(item.priceNow) || 0;
+      const pWed = parseFloat(item.priceWed) || pNow;
+      const nowFin = calcPromo(pNow, qty, item.promoNow || 'none');
+      const wedFin = calcPromo(pWed, qty, item.promoWed || 'none');
+      let recommendation = 'equal';
+      let diffAmount = 0;
+      if (nowFin.finalTotal > 0 || wedFin.finalTotal > 0) {
+        if (wedFin.finalTotal < nowFin.finalTotal - 0.01) { recommendation = 'wed'; diffAmount = nowFin.finalTotal - wedFin.finalTotal; }
+        else if (nowFin.finalTotal < wedFin.finalTotal - 0.01) { recommendation = 'now'; diffAmount = wedFin.finalTotal - nowFin.finalTotal; }
+      }
+      const bestTotal = Math.min(nowFin.finalTotal || wedFin.finalTotal, wedFin.finalTotal || nowFin.finalTotal);
+      const bestEffectiveUnit = qty > 0 ? bestTotal / qty : 0;
+      return { nowFin, wedFin, recommendation, diffAmount, bestTotal, bestEffectiveUnit };
+    }
+
+    function lookupLocalDutchPrice(name) {
+      const l = name.toLowerCase();
+      return DUTCH_PRICE_DB.find(p => p.match.some(m => l.includes(m))) || null;
+    }
+
+    function detectCategory(name) {
+      const l = name.toLowerCase();
+      for (const r of KEYWORD_RULES) if (r.words.some(w => l.includes(w))) return r.category;
+      return null;
+    }
+
+    function mapCategoryToAisle(storeId, cat) {
+      if (!cat) return 0;
+      if (storeId === 'bakker' || storeId === 'slager') return 0;
+      if (storeId === 'overig') return cat === 'household' ? 1 : 4;
+      const map = { produce: 0, bakery: 1, deli: 2, meat: 3, dairy: 4, pantry: 5, breakfast: 6, drinks: 7, snacks: 8, frozen: 9, household: 10 };
+      return map[cat] ?? 0;
+    }
+
+    function normalizeName(s) {
+      return (s || '').toLowerCase().replace(/\d+(?:[.,]\d+)?\s*(kg|g|gr|l|ml)/g, '').replace(/[^a-z0-9\s]/g, '').trim();
+    }
+
+    function findDuplicates() {
+      if (!duplicateCheckEnabled) return [];
+      const active = items.filter(i => !i.checked);
+      const byNorm = {};
+      active.forEach(it => {
+        const k = normalizeName(it.name);
+        if (!k) return;
+        byNorm[k] = byNorm[k] || [];
+        byNorm[k].push(it);
+      });
+      return Object.values(byNorm).filter(group => new Set(group.map(x => x.storeId)).size >= 2);
+    }
+
+    async function persistRoomState() {
+      localStorage.setItem('br_room_code', roomCode);
+      localStorage.setItem('br_backup_' + roomCode, JSON.stringify({ items, storeOrder, duplicateCheckEnabled }));
+      try {
+        await setDoc(doc(db, 'boodschappenlijsten', roomCode), {
+          items, storeOrder, duplicateCheckEnabled, updatedAt: Date.now()
+        });
+        setSyncUI('online', `Live synct (code ${roomCode})`);
+      } catch (err) {
+        setSyncUI('offline', 'Lokaal opgeslagen (check Firebase regels)');
+      }
+    }
+
+    function setSyncUI(status, text) {
+      const dot = document.getElementById('sync-status-dot');
+      const txt = document.getElementById('sync-status-text');
+      dot.className = 'w-2 h-2 rounded-full inline-block ' + (status === 'online' ? 'bg-emerald-500' : 'bg-amber-400');
+      txt.textContent = text;
+      document.getElementById('header-room-code').textContent = roomCode;
+      document.getElementById('modal-current-room-code').textContent = roomCode;
+    }
+
+    function subscribeToRoom(code) {
+      if (unsubSnapshot) unsubSnapshot();
+      roomCode = code;
+      localStorage.setItem('br_room_code', code);
+      window.history.replaceState(null, '', '#code=' + code);
+      setSyncUI('connecting', `Verbinden met ${code}...`);
+
+      unsubSnapshot = onSnapshot(doc(db, 'boodschappenlijsten', code), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          items = Array.isArray(data.items) ? data.items : [];
+          if (Array.isArray(data.storeOrder) && data.storeOrder.length === DEFAULT_STORES.length) storeOrder = data.storeOrder;
+          if (typeof data.duplicateCheckEnabled === 'boolean') duplicateCheckEnabled = data.duplicateCheckEnabled;
+        } else {
+          items = [];
+        }
+        setSyncUI('online', `Live synct (code ${code})`);
+        populateStoreDropdowns();
+        renderAll();
+      }, () => {
+        const local = JSON.parse(localStorage.getItem('br_backup_' + code) || 'null');
+        if (local) items = local.items || [];
+        setSyncUI('offline', 'Lokaal opgeslagen (check Firebase)');
+        renderAll();
+      });
+    }
+
+    window.populateStoreDropdowns = function () {
+      const ordered = getOrderedStores();
+      ['input-store', 'bulk-default-store', 'edit-store'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = ordered.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        if (prev && ordered.some(s => s.id === prev)) el.value = prev;
+      });
+      updateAisleDropdown();
+    };
+
+    window.updateAisleDropdown = function () {
+      const s = getStoreById(document.getElementById('input-store').value);
+      document.getElementById('input-aisle').innerHTML = s.aisles.map((a, i) => `<option value="${i}">${a}</option>`).join('');
+    };
+
+    window.updateEditAisleDropdown = function () {
+      const s = getStoreById(document.getElementById('edit-store').value);
+      document.getElementById('edit-aisle').innerHTML = s.aisles.map((a, i) => `<option value="${i}">${a}</option>`).join('');
+    };
+
+    window.handleSmartSuggest = function () {
+      const val = document.getElementById('input-name').value.trim();
+      const hint = document.getElementById('live-duplicate-hint');
+      if (!val) { hint.classList.add('hidden'); return; }
+      const cat = detectCategory(val);
+      if (cat) document.getElementById('input-aisle').value = mapCategoryToAisle(document.getElementById('input-store').value, cat);
+      const norm = normalizeName(val);
+      const curStore = document.getElementById('input-store').value;
+      const other = items.find(i => !i.checked && i.storeId !== curStore && normalizeName(i.name) === norm);
+      if (duplicateCheckEnabled && other) {
+        hint.innerHTML = `Let op: <strong>${other.name}</strong> staat al bij <strong>${getStoreById(other.storeId).shortName}</strong>.`;
+        hint.classList.remove('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+    };
+
+    window.handleAddItem = async function (e) {
+      e.preventDefault();
+      const name = document.getElementById('input-name').value.trim();
+      if (!name) return;
+      const storeId = document.getElementById('input-store').value;
+      const aisleIndex = parseInt(document.getElementById('input-aisle').value, 10) || 0;
+      const qty = Math.max(1, parseInt(document.getElementById('input-qty').value, 10) || 1);
+      let priceNow = parseEuroInput(document.getElementById('input-price-now').value);
+      let promoNow = document.getElementById('input-promo-now').value;
+      let priceWed = parseEuroInput(document.getElementById('input-price-wed').value);
+      let promoWed = document.getElementById('input-promo-wed').value;
+      const m = lookupLocalDutchPrice(name);
+      if (priceNow === 0 && m) { priceNow = m.nowPrice; if (promoNow === 'none') promoNow = m.nowPromo; }
+      if (priceWed === 0 && m) { priceWed = m.wedPrice; if (promoWed === 'none') promoWed = m.wedPromo; }
+      items.push({ id: 'i_' + Date.now(), name, storeId, aisleIndex, qty, priceNow, promoNow, priceWed: priceWed || priceNow, promoWed, checked: false });
+      document.getElementById('input-name').value = '';
+      document.getElementById('input-qty').value = '1';
+      document.getElementById('input-price-now').value = '';
+      document.getElementById('input-price-wed').value = '';
+      await persistRoomState();
+      renderAll();
+      showToast(`Toegevoegd aan ${getStoreById(storeId).shortName}`);
+    };
+
+    window.toggleItemCheck = async function (id) {
+      const it = items.find(i => i.id === id);
+      if (!it) return;
+      it.checked = !it.checked;
+      await persistRoomState();
+      renderAll();
+    };
+
+    window.setStoreFilter = function (f) { activeStoreFilter = f; renderAll(); };
+    window.setTimingFilter = function (f) { activeTimingFilter = f; renderAll(); };
+    window.toggleDuplicateCheck = async function () { duplicateCheckEnabled = !duplicateCheckEnabled; await persistRoomState(); renderAll(); };
+    window.toggleSettingsDrawer = function () { document.getElementById('settings-drawer').classList.toggle('hidden'); };
+    window.openRoomModal = function () { document.getElementById('room-modal').classList.remove('hidden'); };
+    window.copyRoomCode = function () { navigator.clipboard?.writeText(roomCode); showToast(`Code ${roomCode} gekopieerd!`); };
+    window.generateNewRoomCode = function () { const c = String(Math.floor(1000 + Math.random() * 9000)); subscribeToRoom(c); document.getElementById('room-modal').classList.add('hidden'); };
+    window.joinExistingRoom = function () {
+      const val = document.getElementById('join-room-input').value.trim();
+      if (!/^\d{4}$/.test(val)) return showToast('Vul 4 cijfers in');
+      subscribeToRoom(val);
+      document.getElementById('room-modal').classList.add('hidden');
+      showToast(`Verbonden met ${val}!`);
+    };
+
+    window.runFolderCheckForAll = async function () {
+      let n = 0;
+      items.filter(i => !i.checked).forEach(it => {
+        const m = lookupLocalDutchPrice(it.name);
+        if (m) { it.priceNow = m.nowPrice; it.promoNow = m.nowPromo; it.priceWed = m.wedPrice; it.promoWed = m.wedPromo; n++; }
+      });
+      await persistRoomState();
+      renderAll();
+      showToast(`${n} producten bijgewerkt met folderprijzen`);
+    };
+
+    window.openBulkModal = function () { document.getElementById('bulk-modal').classList.remove('hidden'); };
+
+    function parseBulk(raw, defStore) {
+      const pattern = /(?:^|[.!?]\s+|\n+)((?:albert\s*heijn|ah|hoogvliet|lidl|dirk|bakker|maanen|slager|vleescentrum|overig))\s*[:;\-]\s*/gi;
+      const lines = raw.replace(pattern, (m, st) => `\n__ST__:${st}\n`).split(/\n+/).map(l => l.trim()).filter(Boolean);
+      let cur = defStore;
+      const out = [];
+      lines.forEach(line => {
+        if (line.startsWith('__ST__:')) {
+          const stName = line.replace('__ST__:', '').toLowerCase();
+          const found = DEFAULT_STORES.find(s => s.aliases.some(a => stName.includes(a)));
+          if (found) cur = found.id;
+          return;
+        }
+        line.split(/,(?!\d{2}\b)/).map(x => x.replace(/\.+$/, '').trim()).filter(Boolean).forEach(p => {
+          let qty = 1;
+          const qm = p.match(/^(\d+)\s*[xX]\s+(.+)/);
+          if (qm) { qty = parseInt(qm[1], 10); p = qm[2]; }
+          p = p.replace(/([a-zA-Z])(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|l)\b/gi, '$1 $2 $3').trim();
+          const clean = p.charAt(0).toUpperCase() + p.slice(1);
+          const m = lookupLocalDutchPrice(clean);
+          out.push({ name: clean, storeId: cur, aisleIndex: mapCategoryToAisle(cur, detectCategory(clean)), qty, priceNow: m?.nowPrice || 0, promoNow: m?.nowPromo || 'none', priceWed: m?.wedPrice || 0, promoWed: m?.wedPromo || 'none' });
+        });
+      });
+      return out;
+    }
+
+    window.updateBulkPreview = function () {
+      const list = parseBulk(document.getElementById('bulk-textarea').value, document.getElementById('bulk-default-store').value);
+      const box = document.getElementById('bulk-preview-container');
+      if (!list.length) return box.classList.add('hidden');
+      box.innerHTML = list.map(i => `<div class="bg-white px-2 py-1 rounded flex justify-between"><span><strong>${i.qty}×</strong> ${i.name}</span><span class="text-slate-500">${getStoreById(i.storeId).shortName}</span></div>`).join('');
+      box.classList.remove('hidden');
+    };
+
+    window.processBulkImport = async function () {
+      const list = parseBulk(document.getElementById('bulk-textarea').value, document.getElementById('bulk-default-store').value);
+      list.forEach((e, idx) => items.push({ ...e, id: 'b_' + Date.now() + '_' + idx, checked: false }));
+      document.getElementById('bulk-textarea').value = '';
+      document.getElementById('bulk-modal').classList.add('hidden');
+      await persistRoomState();
+      renderAll();
+      showToast(`${list.length} producten toegevoegd!`);
+    };
+
+    window.openEditModal = function (id) {
+      const it = items.find(i => i.id === id);
+      if (!it) return;
+      document.getElementById('edit-id').value = it.id;
+      document.getElementById('edit-name').value = it.name;
+      document.getElementById('edit-qty').value = it.qty;
+      document.getElementById('edit-store').value = it.storeId;
+      updateEditAisleDropdown();
+      document.getElementById('edit-aisle').value = it.aisleIndex;
+      document.getElementById('edit-price-now').value = it.priceNow || '';
+      document.getElementById('edit-promo-now').value = it.promoNow || 'none';
+      document.getElementById('edit-price-wed').value = it.priceWed || '';
+      document.getElementById('edit-promo-wed').value = it.promoWed || 'none';
+      document.getElementById('edit-modal').classList.remove('hidden');
+    };
+
+    window.saveEditedItem = async function () {
+      const it = items.find(i => i.id === document.getElementById('edit-id').value);
+      if (!it) return;
+      it.name = document.getElementById('edit-name').value.trim();
+      it.qty = Math.max(1, parseInt(document.getElementById('edit-qty').value, 10) || 1);
+      it.storeId = document.getElementById('edit-store').value;
+      it.aisleIndex = parseInt(document.getElementById('edit-aisle').value, 10) || 0;
+      it.priceNow = parseEuroInput(document.getElementById('edit-price-now').value);
+      it.promoNow = document.getElementById('edit-promo-now').value;
+      it.priceWed = parseEuroInput(document.getElementById('edit-price-wed').value) || it.priceNow;
+      it.promoWed = document.getElementById('edit-promo-wed').value;
+      document.getElementById('edit-modal').classList.add('hidden');
+      await persistRoomState();
+      renderAll();
+    };
+
+    window.deleteFromEditModal = async function () {
+      items = items.filter(i => i.id !== document.getElementById('edit-id').value);
+      document.getElementById('edit-modal').classList.add('hidden');
+      await persistRoomState();
+      renderAll();
+    };
+
+    window.clearCheckedItems = async function () { items = items.filter(i => !i.checked); await persistRoomState(); toggleSettingsDrawer(); renderAll(); };
+    window.uncheckAllItems = async function () { items.forEach(i => i.checked = false); await persistRoomState(); toggleSettingsDrawer(); renderAll(); };
+    window.handleClearAllConfirm = async function () {
+      if (!clearConfirmPending) { clearConfirmPending = true; document.getElementById('clear-all-label').textContent = 'Tik nogmaals om alles te wissen'; return; }
+      items = []; clearConfirmPending = false; await persistRoomState(); toggleSettingsDrawer(); renderAll();
+    };
+
+    function renderAll() {
+      const total = items.length;
+      const checked = items.filter(i => i.checked).length;
+      document.getElementById('remaining-count').textContent = total - checked;
+      document.getElementById('total-count').textContent = `van ${total} producten`;
+      const pct = total ? Math.round((checked / total) * 100) : 0;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+
+      const active = items.filter(i => !i.checked);
+      let tNow = 0, tWed = 0, tSplit = 0, cNow = 0, cWed = 0;
+      active.forEach(it => {
+        const t = analyzeItemTiming(it);
+        tNow += t.nowFin.finalTotal; tWed += t.wedFin.finalTotal; tSplit += t.bestTotal;
+        if (t.recommendation === 'now') cNow++;
+        if (t.recommendation === 'wed') cWed++;
+      });
+      document.getElementById('count-timing-all').textContent = active.length;
+      document.getElementById('count-timing-now').textContent = cNow;
+      document.getElementById('count-timing-wed').textContent = cWed;
+      document.getElementById('strat-total-today').textContent = formatEuro(tNow);
+      document.getElementById('strat-total-wed').textContent = formatEuro(tWed);
+      document.getElementById('strat-total-split').textContent = formatEuro(tSplit);
+      document.getElementById('strat-savings-split').textContent = `Bespaar ${formatEuro(Math.max(0, tNow - tSplit))}`;
+      document.getElementById('strategy-advice-text').textContent =
+        cNow && cWed ? `Slim splitsen is het voordeligst: haal ${cNow} product(en) nu en wacht met ${cWed} tot woensdag.` :
+        cWed ? `Wacht tot woensdag voor ${cWed} product(en) uit de nieuwe folder.` :
+        cNow ? `Haal alles vandaag al — ${cNow} product(en) zijn nu in de actie.` : 'Voeg producten of prijzen toe voor het weekadvies.';
+
+      // Duplicates
+      const dups = findDuplicates();
+      const dupBanner = document.getElementById('duplicate-alert-banner');
+      if (dups.length) {
+        dupBanner.classList.remove('hidden');
+        document.getElementById('duplicate-cards-list').innerHTML = dups.map(g =>
+          `<div class="bg-white rounded-xl p-2.5 text-xs border border-amber-200 flex justify-between items-center">
+            <span><strong>${g[0].name}</strong> staat bij ${g.map(x => getStoreById(x.storeId).shortName).join(' & ')}</span>
+          </div>`
+        ).join('');
+      } else dupBanner.classList.add('hidden');
+
+      // Filter pills
+      document.getElementById('store-filter-bar').innerHTML =
+        `<button onclick="setStoreFilter('all')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border ${activeStoreFilter === 'all' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600'}">Alle (${active.length})</button>` +
+        getOrderedStores().map(s => `<button onclick="setStoreFilter('${s.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border ${activeStoreFilter === s.id ? s.accentBg + ' text-white' : 'bg-white text-slate-700'}">${s.shortName} (${active.filter(i => i.storeId === s.id).length})</button>`).join('');
+
+      // Store cards
+      const stores = activeStoreFilter === 'all' ? getOrderedStores() : [getStoreById(activeStoreFilter)];
+      document.getElementById('stores-container').innerHTML = stores.map(s => {
+        const sItems = items.filter(i => i.storeId === s.id).filter(i => activeTimingFilter === 'all' || analyzeItemTiming(i).recommendation === activeTimingFilter)
+          .sort((a, b) => (window.sinkChecked && a.checked !== b.checked) ? (a.checked ? 1 : -1) : a.aisleIndex - b.aisleIndex);
+        return `
+          <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-3.5 bg-slate-50 border-b flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl ${s.badgeColor} font-extrabold text-xs flex items-center justify-center">${s.shortName.slice(0,2).toUpperCase()}</div>
+                <h3 class="text-sm font-extrabold text-slate-900">${s.name}</h3>
+              </div>
+              <span class="text-xs font-bold text-slate-500">Nog ${sItems.filter(i => !i.checked).length} / ${sItems.length}</span>
+            </div>
+            ${sItems.length === 0 ? `<div class="p-4 text-center text-xs text-slate-400">Geen boodschappen</div>` :
+              `<ul class="divide-y divide-slate-100">${sItems.map(it => {
+                const t = analyzeItemTiming(it);
+                return `<li class="flex items-center justify-between p-3.5 ${it.checked ? 'opacity-50 item-checked' : ''}">
+                  <div onclick="toggleItemCheck('${it.id}')" class="flex items-center gap-3 flex-1 cursor-pointer">
+                    <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center ${it.checked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300'}">${it.checked ? '✓' : ''}</div>
+                    <div>
+                      <div class="text-[10px] font-bold text-slate-500">${s.aisles[it.aisleIndex] || ''} ${t.recommendation === 'wed' ? '• 📅 WOENSDAG' : t.recommendation === 'now' ? '• 🟢 NU' : ''}</div>
+                      <div class="item-title text-sm font-semibold">${it.qty}× ${it.name}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-black">${t.bestTotal > 0 ? formatEuro(t.bestTotal) : '—'}</span>
+                    <button onclick="openEditModal('${it.id}')" class="p-1.5 text-slate-400">✎</button>
+                  </div>
+                </li>`;
+              }).join('')}</ul>`}
+          </article>`;
+      }).join('');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-3');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('opacity-0', 'translate-y-3'), 2800);
+    }
+
+    populateStoreDropdowns();
+    signInAnonymously(auth).finally(() => subscribeToRoom(roomCode));
+  </script>
+</body>
+</html>
